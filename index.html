@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Milk">
+<meta name="theme-color" content="#3d3530" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Milk</title>
+<style>
+:root{
+  --bg:#f5f3ef;--surface:#fff;--surface2:#faf9f7;--border:#ede9e3;--border2:#e0dbd3;
+  --text:#2a2620;--text-sec:#7a7168;--text-muted:#b0a89e;
+  --pink-bg:#fdf0f3;--pink-text:#c4566a;
+  --sage-bg:#eef5f0;--sage-text:#2d5c3e;
+  --lav-bg:#f0edfc;--lav-text:#4a3b9c;
+  --nav-bg:rgba(255,255,255,.92);
+  --shadow:0 2px 14px rgba(0,0,0,.07);--shadow-btn:0 4px 16px rgba(0,0,0,.14);
+  --btn-total-bg:#3d3530;--btn-total-text:#fff8f2;
+  --btn-save-bg:#2c6e45;--btn-save-text:#fff;
+  --r:20px;--r-sm:14px;--r-xs:10px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1a1a1a;--surface:#242424;--surface2:#2e2e2e;--border:#363636;--border2:#424242;
+  --text:#f0eeeb;--text-sec:#a8a49e;--text-muted:#6e6a64;
+  --pink-bg:#2e1e1e;--pink-text:#f09090;
+  --sage-bg:#1a2820;--sage-text:#7ecc98;
+  --lav-bg:#272727;--lav-text:#c8c4be;
+  --nav-bg:rgba(26,26,26,.92);
+  --shadow:0 2px 14px rgba(0,0,0,.4);--shadow-btn:0 4px 16px rgba(0,0,0,.45);
+}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,'Helvetica Neue',sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;transition:background .2s,color .2s}
+input,button{font-family:inherit;color-scheme:light dark}
+.nav{background:var(--nav-bg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.nav-bar{display:flex;align-items:center;height:56px;padding:0 8px;gap:2px}
+.nav-logo{font-size:20px;margin:0 6px 0 8px}
+.nav-title{font-size:17px;font-weight:800;flex:1;color:var(--text);letter-spacing:-.02em}
+.nav-btn{background:none;border:none;font-size:13px;font-weight:600;cursor:pointer;padding:8px 9px;border-radius:var(--r-xs);color:var(--lav-text)}
+.nav-btn:active{opacity:.6}
+.nav-btn.muted{color:var(--text-muted)}
+.nav-btn:empty{pointer-events:none}
+.tab-bar{padding:10px 16px 12px}
+.tabs{display:flex;background:var(--border);border-radius:30px;padding:3px;gap:2px}
+.tab{flex:1;padding:8px 0;font-size:13px;font-weight:600;color:var(--text-muted);background:none;border:none;border-radius:26px;cursor:pointer;transition:background .15s,color .15s}
+.tab.active{background:var(--surface);color:var(--text);box-shadow:0 1px 5px rgba(0,0,0,.12)}
+.view{display:none;padding:16px 16px 64px}
+.view.active{display:block}
+.sec{font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:.08em;text-transform:uppercase;margin:22px 0 8px;padding-left:2px}
+.sec:first-child{margin-top:0}
+.group{background:var(--surface);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;border-bottom:1px solid var(--border)}
+.row:last-child{border-bottom:none}
+.row-icon{font-size:18px;padding:0 0 0 16px;flex-shrink:0}
+.row label{flex:1;font-size:14px;color:var(--text-sec);padding:14px 10px;line-height:1.3}
+.row input{border:none;background:transparent;font-size:15px;color:var(--text);padding:14px 16px;width:150px;text-align:right;outline:none}
+.readout{padding:14px 16px;font-size:15px;font-weight:700;color:var(--lav-text);min-width:140px;text-align:right}
+.item-card{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:10px;overflow:hidden}
+.item-head{display:flex;align-items:center;padding:0 0 0 16px;border-bottom:1px solid var(--border);background:var(--surface2)}
+.item-badge{font-size:10px;font-weight:700;color:var(--text-muted);letter-spacing:.05em;white-space:nowrap;padding-right:8px;flex-shrink:0}
+.item-head input{flex:1;border:none;background:transparent;font-size:15px;font-weight:600;color:var(--text);padding:13px 8px;outline:none}
+.item-del{width:46px;height:46px;background:none;border:none;border-left:1px solid var(--border);color:var(--text-muted);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.item-del:active{background:var(--pink-bg);color:var(--pink-text)}
+.item-grid{display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid var(--border)}
+.ifield{padding:10px 12px;border-right:1px solid var(--border)}
+.ifield:last-child{border-right:none}
+.ifield-lbl{font-size:10px;color:var(--text-muted);font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:5px}
+.ifield input{border:none;background:transparent;font-size:14px;color:var(--text);outline:none;width:100%;padding:0}
+.item-foot{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--surface2)}
+.item-foot-lbl{font-size:12px;color:var(--text-muted)}
+.item-foot-val{font-size:14px;font-weight:700;color:var(--lav-text)}
+.add-btn{width:100%;background:var(--lav-bg);border:none;border-radius:var(--r-sm);color:var(--lav-text);font-size:14px;font-weight:600;padding:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px}
+.add-btn:active{opacity:.7}
+.sum-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tile{background:var(--surface);border-radius:var(--r-sm);box-shadow:var(--shadow);padding:14px 16px}
+.tile-lbl{font-size:11px;font-weight:600;color:var(--text-muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:5px}
+.tile-val{font-size:17px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+.total-bar{background:var(--btn-total-bg);border-radius:var(--r);padding:18px 22px;display:flex;justify-content:space-between;align-items:center;box-shadow:var(--shadow-btn);margin-bottom:10px}
+.total-bar-lbl{font-size:14px;font-weight:600;color:var(--btn-total-text);opacity:.7}
+.total-bar-val{font-size:30px;font-weight:800;color:var(--btn-total-text);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.save-btn{width:100%;background:var(--btn-save-bg);border:none;border-radius:var(--r);font-size:16px;font-weight:700;color:var(--btn-save-text);padding:17px;cursor:pointer;box-shadow:var(--shadow-btn)}
+.save-btn:active{opacity:.8}
+.record-card{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-bottom:10px}
+.rec-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:7px}
+.rec-name{font-size:16px;font-weight:700;color:var(--text)}
+.rec-total{font-size:17px;font-weight:800;color:var(--lav-text)}
+.rec-meta{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.rec-date{font-size:13px;color:var(--text-muted)}
+.pill{background:var(--lav-bg);border-radius:20px;padding:3px 10px;font-size:12px;color:var(--lav-text);font-weight:600}
+.rec-note{font-size:12px;color:var(--text-muted)}
+.rec-actions{display:flex;gap:8px;margin-top:12px}
+.rec-btn{flex:1;border:none;border-radius:var(--r-xs);font-size:13px;font-weight:600;padding:9px;cursor:pointer}
+.rec-btn:active{opacity:.7}
+.rec-btn.view{background:var(--lav-bg);color:var(--lav-text)}
+.rec-btn.dl{background:var(--sage-bg);color:var(--sage-text)}
+.rec-btn.del{background:var(--pink-bg);color:var(--pink-text);flex:0;padding:9px 14px}
+.empty{text-align:center;padding:64px 24px;color:var(--text-muted)}
+.empty-icon{font-size:52px;margin-bottom:16px}
+.empty p{font-size:15px;line-height:1.7}
+.receipt-card{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:22px;margin-bottom:12px}
+.rcp-head{padding-bottom:16px;margin-bottom:16px;border-bottom:1.5px dashed var(--border2)}
+.rcp-customer{font-size:22px;font-weight:800;color:var(--text);margin-bottom:3px}
+.rcp-sub{font-size:13px;color:var(--text-muted)}
+.rcp-item-name{font-size:14px;font-weight:700;color:var(--text);padding:10px 0 4px;border-top:1px solid var(--border);margin-top:6px}
+.rcp-item-name:first-of-type{border-top:none;margin-top:0}
+.rcp-row{display:flex;justify-content:space-between;font-size:13px;color:var(--text-sec);padding:3px 0 3px 12px}
+.rcp-div{border:none;border-top:1.5px dashed var(--border2);margin:14px 0}
+.rcp-sum{display:flex;justify-content:space-between;font-size:14px;color:var(--text-sec);padding:5px 0}
+.rcp-total{display:flex;justify-content:space-between;font-size:18px;font-weight:800;color:var(--text);padding-top:12px;border-top:2px solid var(--text);margin-top:8px}
+.receipt-btns{display:flex;gap:8px;margin-top:4px}
+.rcp-action{flex:1;border:none;border-radius:var(--r-sm);font-size:13px;font-weight:600;padding:13px;cursor:pointer}
+.rcp-action:active{opacity:.7}
+.rcp-action.back{background:var(--surface2);color:var(--text-sec);box-shadow:var(--shadow)}
+.rcp-action.dl{background:var(--sage-bg);color:var(--sage-text)}
+.rcp-action.edit{background:var(--lav-bg);color:var(--lav-text)}
+.rcp-action.del{background:var(--pink-bg);color:var(--pink-text)}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:flex-end}
+.modal-bg.open{display:flex}
+.modal{background:var(--surface);border-radius:24px 24px 0 0;padding:12px 20px 44px;width:100%}
+.modal-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 22px}
+.modal-title{font-size:18px;font-weight:700;text-align:center;margin-bottom:8px}
+.modal-body{text-align:center;color:var(--text-sec);font-size:14px;line-height:1.6;margin-bottom:22px}
+.modal-btns{display:flex;gap:10px}
+.modal-btn{flex:1;border:none;border-radius:var(--r-sm);font-size:15px;font-weight:600;padding:14px;cursor:pointer}
+.modal-btn.cancel{background:var(--surface2);color:var(--text-sec)}
+.modal-btn.confirm{background:var(--pink-bg);color:var(--pink-text)}
+/* share modal */
+.share-modal{background:var(--surface);border-radius:24px 24px 0 0;padding:12px 20px 44px;width:100%}
+.bill-preview{width:100%;border-radius:12px;margin:12px 0}
+.share-tip{background:var(--surface2);border-radius:var(--r-sm);padding:14px;font-size:13px;color:var(--text-sec);line-height:1.7;margin-bottom:16px;text-align:center}
+.share-tip b{color:var(--text)}
+.share-btn-row{display:flex;gap:10px}
+.share-action{flex:1;border:none;border-radius:var(--r-sm);font-size:14px;font-weight:700;padding:14px;cursor:pointer}
+.share-action.primary{background:var(--btn-save-bg);color:var(--btn-save-text)}
+.share-action.sec{background:var(--surface2);color:var(--text-sec)}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:rgba(20,18,34,.92);color:#fff;border-radius:30px;padding:11px 22px;font-size:14px;font-weight:600;z-index:300;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+.spinner-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center;flex-direction:column;gap:16px}
+.spinner-overlay.show{display:flex}
+.spinner{width:44px;height:44px;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner-txt{color:#fff;font-size:14px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="nav">
+  <div class="nav-bar">
+    <div class="nav-logo">🥛</div>
+    <div class="nav-title">Milk</div>
+    <button class="nav-btn muted" id="nav-left" onclick="navLeft()"></button>
+    <button class="nav-btn" id="nav-right" onclick="navRight()">ใหม่</button>
+  </div>
+  <div class="tab-bar">
+    <div class="tabs">
+      <button class="tab active" onclick="switchView('form')">กรอกข้อมูล</button>
+      <button class="tab" onclick="switchView('records')">ประวัติ 📋</button>
+    </div>
+  </div>
+</div>
+
+<div class="view active" id="view-form">
+  <div class="sec">ข้อมูลลูกค้า</div>
+  <div class="group">
+    <div class="row"><div class="row-icon">👤</div><label>ชื่อลูกค้า</label><input type="text" id="cust-name" placeholder="ชื่อ-นามสกุล"></div>
+    <div class="row"><div class="row-icon">📅</div><label>วันที่</label><input type="date" id="cust-date"></div>
+    <div class="row"><div class="row-icon">📝</div><label>หมายเหตุ</label><input type="text" id="cust-note" placeholder="ไม่จำเป็น"></div>
+  </div>
+  <div class="sec">รายการสินค้า</div>
+  <div id="items-wrap"></div>
+  <button class="add-btn" onclick="addItem()">＋ เพิ่มสินค้า</button>
+  <div class="sec">น้ำหนัก & ราคา/กก.</div>
+  <div class="group">
+    <div class="row"><div class="row-icon">⚖️</div><label>น้ำหนักรวม</label><div class="readout" id="w-total">0.000 กก.</div></div>
+    <div class="row"><div class="row-icon">💰</div><label>ราคา / กิโลกรัม (฿)</label><input type="number" id="price-per-kg" min="0" step="0.01" placeholder="0.00" oninput="calc()" inputmode="decimal"></div>
+    <div class="row"><div class="row-icon">🧮</div><label>ค่าน้ำหนักรวม</label><div class="readout" id="w-cost">฿0.00</div></div>
+  </div>
+  <div class="sec">ค่าใช้จ่ายอื่น ๆ</div>
+  <div class="group">
+    <div class="row"><div class="row-icon">📫</div><label>ค่าบริการพัสดุ</label><input type="number" id="fee-parcel" min="0" placeholder="0" oninput="calc()" inputmode="decimal"></div>
+    <div class="row"><div class="row-icon">🌏</div><label>ค่าน้ำหนักข้ามประเทศ</label><input type="number" id="fee-intl" min="0" placeholder="0" oninput="calc()" inputmode="decimal"></div>
+    <div class="row"><div class="row-icon">🚢</div><label>ค่าชิปปิ้ง</label><input type="number" id="fee-ship" min="0" placeholder="0" oninput="calc()" inputmode="decimal"></div>
+  </div>
+  <div class="sec">สรุปยอด</div>
+  <div class="sum-tiles">
+    <div class="tile"><div class="tile-lbl">ราคาสินค้า</div><div class="tile-val" id="s-items">฿0.00</div></div>
+    <div class="tile"><div class="tile-lbl">ค่าหิ้วรวม</div><div class="tile-val" id="s-carry">฿0.00</div></div>
+    <div class="tile"><div class="tile-lbl">ค่าน้ำหนัก</div><div class="tile-val" id="s-wcost">฿0.00</div></div>
+    <div class="tile"><div class="tile-lbl">ค่าอื่น ๆ</div><div class="tile-val" id="s-other">฿0.00</div></div>
+  </div>
+  <div class="total-bar"><span class="total-bar-lbl">ยอดรวมทั้งหมด</span><span class="total-bar-val" id="s-total">฿0.00</span></div>
+  <button class="save-btn" onclick="saveRecord()">บันทึกรายการ ✓</button>
+</div>
+
+<div class="view" id="view-records"><div id="rec-list"></div></div>
+
+<div class="view" id="view-receipt">
+  <div id="rcp-content"></div>
+  <div class="receipt-btns">
+    <button class="rcp-action back" onclick="switchView('records')">‹ กลับ</button>
+    <button class="rcp-action dl" onclick="showBillModal(currentId)">📤 แชร์บิล</button>
+    <button class="rcp-action edit" onclick="editRecord()">✏ แก้ไข</button>
+    <button class="rcp-action del" onclick="openDelModal()">🗑</button>
+  </div>
+</div>
+
+<!-- del modal -->
+<div class="modal-bg" id="del-modal" onclick="bgClose(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">ลบรายการนี้?</div>
+    <div class="modal-body">ข้อมูลจะหายถาวร<br>ไม่สามารถกู้คืนได้</div>
+    <div class="modal-btns">
+      <button class="modal-btn cancel" onclick="closeModal()">ยกเลิก</button>
+      <button class="modal-btn confirm" onclick="deleteRecord()">ลบเลย</button>
+    </div>
+  </div>
+</div>
+
+<!-- bill share modal -->
+<div class="modal-bg" id="bill-modal" onclick="billBgClose(event)">
+  <div class="share-modal">
+    <div class="modal-handle"></div>
+    <img id="bill-img" class="bill-preview" src="" alt="บิล">
+    <div class="share-tip">กดค้างที่รูป → <b>บันทึกลงรูปภาพ</b><br>หรือกดปุ่มด้านล่างเพื่อแชร์</div>
+    <div class="share-btn-row">
+      <button class="share-action sec" onclick="closeBillModal()">ปิด</button>
+      <button class="share-action primary" id="share-native-btn" onclick="shareNative()">📤 แชร์</button>
+    </div>
+  </div>
+</div>
+
+<div class="spinner-overlay" id="spinner"><div class="spinner"></div><div class="spinner-txt">กำลังสร้างบิล...</div></div>
+<div class="toast" id="toast"></div>
+<canvas id="bill-canvas" style="display:none"></canvas>
+
+<script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+
+let uid=0,currentView='form',currentId=null,editingId=null,billDataURL=null;
+document.addEventListener('DOMContentLoaded',()=>{setToday();addItem();});
+function setToday(){document.getElementById('cust-date').value=new Date().toISOString().split('T')[0];}
+
+function switchView(v){
+  currentView=v;
+  document.querySelectorAll('.view').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll('.tab')[{form:0,records:1,receipt:1}[v]??0]?.classList.add('active');
+  const L=document.getElementById('nav-left'),R=document.getElementById('nav-right'),T=document.querySelector('.nav-title');
+  if(v==='receipt'){L.textContent='';R.textContent='';T.textContent='รายละเอียด';}
+  else if(editingId!==null){L.textContent='ยกเลิก';R.textContent='บันทึก';T.textContent='แก้ไขรายการ';}
+  else{L.textContent='';R.textContent='ใหม่';T.textContent='Milk';}
+  if(v==='records')renderRecords();
+}
+function navLeft(){if(editingId!==null){editingId=null;clearForm();switchView('records');}}
+function navRight(){if(editingId!==null)saveRecord();else{editingId=null;clearForm();switchView('form');}}
+
+function addItem(name='',price='',kg='',carry=''){
+  uid++;const id=uid;
+  const n=document.querySelectorAll('.item-card').length+1;
+  const div=document.createElement('div');div.className='item-card';div.id='r'+id;
+  div.innerHTML='<div class="item-head"><span class="item-badge">สินค้า #'+n+'</span>'+
+    '<input type="text" placeholder="ชื่อสินค้า" value="'+eq(name)+'" oninput="calc()">'+
+    '<button class="item-del" onclick="removeItem('+id+')">✕</button></div>'+
+    '<div class="item-grid">'+
+    ifield('ราคา (฿)',price,'0.00','0.01',id)+
+    ifield('น้ำหนัก (กก.)',kg,'0.000','0.001',id)+
+    ifield('ค่าหิ้ว (฿)',carry,'0.00','0.01',id)+
+    '</div><div class="item-foot"><span class="item-foot-lbl">รวมรายการนี้</span>'+
+    '<span class="item-foot-val" id="sub'+id+'">฿0.00</span></div>';
+  document.getElementById('items-wrap').appendChild(div);
+  if(price||carry)calcSub(id);calc();
+}
+function ifield(lbl,val,ph,step,id){
+  return '<div class="ifield"><div class="ifield-lbl">'+lbl+'</div>'+
+    '<input type="number" min="0" step="'+step+'" placeholder="'+ph+'" value="'+eq(val)+'" oninput="calcSub('+id+');calc()" inputmode="decimal"></div>';
+}
+function eq(v){return String(v).replace(/"/g,'&quot;');}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function removeItem(id){
+  document.getElementById('r'+id)?.remove();
+  document.querySelectorAll('.item-card').forEach((c,i)=>{const b=c.querySelector('.item-badge');if(b)b.textContent='สินค้า #'+(i+1);});
+  calc();
+}
+function getItemData(card){
+  const ins=card.querySelectorAll('.ifield input');
+  return{name:card.querySelector('.item-head input').value.trim()||'สินค้า',
+    price:parseFloat(ins[0].value)||0,kg:parseFloat(ins[1].value)||0,carry:parseFloat(ins[2].value)||0};
+}
+function calcSub(id){
+  const card=document.getElementById('r'+id);if(!card)return;
+  const d=getItemData(card);const el=document.getElementById('sub'+id);if(el)el.textContent=fmt(d.price+d.carry);
+}
+function calc(){
+  let iT=0,cT=0,kT=0;
+  document.querySelectorAll('.item-card').forEach(c=>{const d=getItemData(c);iT+=d.price;cT+=d.carry;kT+=d.kg;});
+  const ppkg=parseFloat(document.getElementById('price-per-kg').value)||0;
+  const wcost=kT*ppkg;
+  const parcel=parseFloat(document.getElementById('fee-parcel').value)||0;
+  const intl=parseFloat(document.getElementById('fee-intl').value)||0;
+  const ship=parseFloat(document.getElementById('fee-ship').value)||0;
+  const other=parcel+intl+ship;const total=iT+cT+wcost+other;
+  document.getElementById('w-total').textContent=kT.toFixed(3)+' กก.';
+  document.getElementById('w-cost').textContent=fmt(wcost);
+  document.getElementById('s-items').textContent=fmt(iT);
+  document.getElementById('s-carry').textContent=fmt(cT);
+  document.getElementById('s-wcost').textContent=fmt(wcost);
+  document.getElementById('s-other').textContent=fmt(other);
+  document.getElementById('s-total').textContent=fmt(total);
+  return{iT,cT,kT,wcost,parcel,intl,ship,total};
+}
+function fmt(n){return '฿'+n.toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function getRecords(){try{return JSON.parse(localStorage.getItem('milk-v1')||'[]');}catch{return[];}}
+function setRecords(a){localStorage.setItem('milk-v1',JSON.stringify(a));}
+function collectForm(){
+  const t=calc();const items=[];
+  document.querySelectorAll('.item-card').forEach(c=>items.push(getItemData(c)));
+  return{id:editingId??Date.now(),date:document.getElementById('cust-date').value,
+    customer:document.getElementById('cust-name').value.trim()||'ไม่ระบุชื่อ',
+    note:document.getElementById('cust-note').value.trim(),items,
+    pricePerKg:parseFloat(document.getElementById('price-per-kg').value)||0,
+    feeParcel:parseFloat(document.getElementById('fee-parcel').value)||0,
+    feeIntl:parseFloat(document.getElementById('fee-intl').value)||0,
+    feeShip:parseFloat(document.getElementById('fee-ship').value)||0,
+    total:t.total,updatedAt:Date.now()};
+}
+function saveRecord(){
+  const rec=collectForm();let arr=getRecords();
+  const i=arr.findIndex(r=>r.id===rec.id);
+  if(i>=0)arr[i]=rec;else arr.unshift(rec);
+  setRecords(arr);showToast(editingId?'✓ อัปเดตแล้ว':'✓ บันทึกแล้ว');
+  editingId=null;clearForm();switchView('records');
+}
+function clearForm(){
+  ['cust-name','cust-note','price-per-kg','fee-parcel','fee-intl','fee-ship'].forEach(id=>{document.getElementById(id).value='';});
+  document.getElementById('items-wrap').innerHTML='';uid=0;setToday();addItem();calc();
+}
+function renderRecords(){
+  const arr=getRecords();const el=document.getElementById('rec-list');
+  if(!arr.length){el.innerHTML='<div class="empty"><div class="empty-icon">🥛</div><p>ยังไม่มีรายการ<br>กรอกข้อมูลแล้วกดบันทึก</p></div>';return;}
+  el.innerHTML=arr.map(r=>
+    '<div class="record-card">'+
+    '<div onclick="viewRecord('+r.id+')" style="cursor:pointer">'+
+    '<div class="rec-top"><div class="rec-name">'+esc(r.customer)+'</div><div class="rec-total">'+fmt(r.total)+'</div></div>'+
+    '<div class="rec-meta"><span class="rec-date">'+fmtDate(r.date)+'</span><span class="pill">'+r.items.length+' รายการ</span>'+(r.note?'<span class="rec-note">'+esc(r.note)+'</span>':'')+'</div></div>'+
+    '<div class="rec-actions">'+
+    '<button class="rec-btn view" onclick="viewRecord('+r.id+')">ดูรายละเอียด</button>'+
+    '<button class="rec-btn dl" onclick="showBillModal('+r.id+')">📤 แชร์บิล</button>'+
+    '<button class="rec-btn del" onclick="quickDelete('+r.id+')">🗑</button>'+
+    '</div></div>'
+  ).join('');
+}
+function fmtDate(iso){
+  if(!iso)return'';const[y,m,d]=iso.split('-');
+  const M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  return parseInt(d)+' '+M[parseInt(m)-1]+' '+(parseInt(y)+543);
+}
+function viewRecord(id){
+  const rec=getRecords().find(r=>r.id===id);if(!rec)return;
+  currentId=id;document.getElementById('rcp-content').innerHTML=buildRcp(rec);switchView('receipt');
+}
+function buildRcp(rec){
+  const tKg=rec.items.reduce((a,i)=>a+(i.kg||0),0);
+  const wcost=tKg*(rec.pricePerKg||0);
+  const cT=rec.items.reduce((a,i)=>a+i.carry,0);
+  const iT=rec.items.reduce((a,i)=>a+i.price,0);
+  const rows=rec.items.map(item=>
+    '<div class="rcp-item-name">'+esc(item.name)+'</div>'+
+    (item.price?'<div class="rcp-row"><span>ราคา</span><span>'+fmt(item.price)+'</span></div>':'')+
+    (item.carry?'<div class="rcp-row"><span>ค่าหิ้ว</span><span>'+fmt(item.carry)+'</span></div>':'')+
+    (item.kg?'<div class="rcp-row"><span>น้ำหนัก</span><span>'+item.kg.toFixed(3)+' กก.</span></div>':'')
+  ).join('');
+  return '<div class="receipt-card">'+
+    '<div class="rcp-head"><div class="rcp-customer">'+esc(rec.customer)+'</div>'+
+    '<div class="rcp-sub">'+fmtDate(rec.date)+(rec.note?' · '+esc(rec.note):'')+'</div></div>'+
+    rows+'<hr class="rcp-div">'+
+    '<div class="rcp-sum"><span>ราคาสินค้ารวม</span><span>'+fmt(iT)+'</span></div>'+
+    '<div class="rcp-sum"><span>ค่าหิ้วรวม</span><span>'+fmt(cT)+'</span></div>'+
+    (wcost?'<div class="rcp-sum"><span>ค่าน้ำหนัก ('+tKg.toFixed(3)+' กก.)</span><span>'+fmt(wcost)+'</span></div>':'')+
+    (rec.feeParcel?'<div class="rcp-sum"><span>ค่าบริการพัสดุ</span><span>'+fmt(rec.feeParcel)+'</span></div>':'')+
+    (rec.feeIntl?'<div class="rcp-sum"><span>ค่าน้ำหนักข้ามประเทศ</span><span>'+fmt(rec.feeIntl)+'</span></div>':'')+
+    (rec.feeShip?'<div class="rcp-sum"><span>ค่าชิปปิ้ง</span><span>'+fmt(rec.feeShip)+'</span></div>':'')+
+    '<div class="rcp-total"><span>ยอดรวมทั้งหมด</span><span>'+fmt(rec.total)+'</span></div>'+
+  '</div>';
+}
+function editRecord(){
+  const rec=getRecords().find(r=>r.id===currentId);if(!rec)return;
+  editingId=rec.id;document.getElementById('items-wrap').innerHTML='';uid=0;
+  document.getElementById('cust-name').value=rec.customer;
+  document.getElementById('cust-date').value=rec.date;
+  document.getElementById('cust-note').value=rec.note||'';
+  document.getElementById('price-per-kg').value=rec.pricePerKg||'';
+  document.getElementById('fee-parcel').value=rec.feeParcel||'';
+  document.getElementById('fee-intl').value=rec.feeIntl||'';
+  document.getElementById('fee-ship').value=rec.feeShip||'';
+  rec.items.forEach(i=>addItem(i.name,i.price,i.kg,i.carry));
+  calc();switchView('form');
+}
+
+// ── BILL IMAGE ────────────────────────────────────
+async function showBillModal(id){
+  const rec=getRecords().find(r=>r.id===id);if(!rec)return;
+  currentId=id;
+  document.getElementById('spinner').classList.add('show');
+  await new Promise(r=>setTimeout(r,60));
+  billDataURL=await makeBillCanvas(rec);
+  document.getElementById('spinner').classList.remove('show');
+  document.getElementById('bill-img').src=billDataURL;
+  document.getElementById('bill-modal').classList.add('open');
+}
+function closeBillModal(){document.getElementById('bill-modal').classList.remove('open');}
+function billBgClose(e){if(e.target===document.getElementById('bill-modal'))closeBillModal();}
+
+async function shareNative(){
+  if(!billDataURL)return;
+  try{
+    const res=await fetch(billDataURL);
+    const blob=await res.blob();
+    const file=new File([blob],'bill.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:'Milk - บิลค่าสินค้า'});
+      closeBillModal();
+    } else {
+      showToast('กดค้างที่รูปเพื่อบันทึก');
+    }
+  } catch(e){
+    if(e.name!=='AbortError') showToast('กดค้างที่รูปเพื่อบันทึก');
+  }
+}
+
+async function makeBillCanvas(rec){
+  const tKg=rec.items.reduce((a,i)=>a+(i.kg||0),0);
+  const wcost=tKg*(rec.pricePerKg||0);
+  const cT=rec.items.reduce((a,i)=>a+i.carry,0);
+  const iT=rec.items.reduce((a,i)=>a+i.price,0);
+
+  const rows=[];
+  rec.items.forEach(item=>{
+    rows.push({type:'item',text:item.name});
+    if(item.price)rows.push({type:'sub',label:'ราคา',val:fmt(item.price)});
+    if(item.carry)rows.push({type:'sub',label:'ค่าหิ้ว',val:fmt(item.carry)});
+    if(item.kg)rows.push({type:'sub',label:'น้ำหนัก',val:item.kg.toFixed(3)+' กก.'});
+  });
+  rows.push({type:'divider'});
+  rows.push({type:'sum',label:'ราคาสินค้ารวม',val:fmt(iT)});
+  rows.push({type:'sum',label:'ค่าหิ้วรวม',val:fmt(cT)});
+  if(wcost)rows.push({type:'sum',label:'ค่าน้ำหนัก ('+tKg.toFixed(3)+' กก.)',val:fmt(wcost)});
+  if(rec.feeParcel)rows.push({type:'sum',label:'ค่าบริการพัสดุ',val:fmt(rec.feeParcel)});
+  if(rec.feeIntl)rows.push({type:'sum',label:'ค่าน้ำหนักข้ามประเทศ',val:fmt(rec.feeIntl)});
+  if(rec.feeShip)rows.push({type:'sum',label:'ค่าชิปปิ้ง',val:fmt(rec.feeShip)});
+  rows.push({type:'total',label:'ยอดรวมทั้งหมด',val:fmt(rec.total)});
+  rows.push({type:'footer'});
+
+  const W=640,PAD=48,dpr=2;
+  let h=PAD+16+8+36+4+20+28;
+  rows.forEach(row=>{
+    if(row.type==='item')h+=48;
+    else if(row.type==='sub')h+=28;
+    else if(row.type==='divider')h+=28;
+    else if(row.type==='sum')h+=30;
+    else if(row.type==='total')h+=60;
+    else if(row.type==='footer')h+=48;
+  });
+  h+=PAD;
+
+  const canvas=document.getElementById('bill-canvas');
+  canvas.width=W*dpr;canvas.height=h*dpr;
+  const ctx=canvas.getContext('2d');
+  ctx.scale(dpr,dpr);
+
+  // bg
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,h);
+  // top bar
+  ctx.fillStyle='#3d3530';ctx.fillRect(0,0,W,8);
+
+  let y=PAD;
+  // label
+  ctx.fillStyle='#b0a89e';ctx.font='700 11px -apple-system,Helvetica,sans-serif';
+  ctx.fillText('ใบเสร็จ / INVOICE',PAD,y+11);y+=16+12;
+  // customer
+  ctx.fillStyle='#2a2620';ctx.font='800 26px -apple-system,Helvetica,sans-serif';
+  ctx.fillText(rec.customer,PAD,y+24);y+=36+4;
+  // date
+  ctx.fillStyle='#b0a89e';ctx.font='400 14px -apple-system,Helvetica,sans-serif';
+  const dl=fmtDate(rec.date)+(rec.note?' · '+rec.note:'');
+  ctx.fillText(dl,PAD,y+13);y+=20+16;
+  // line
+  ctx.strokeStyle='#ede9e3';ctx.lineWidth=1;ctx.setLineDash([]);
+  ctx.beginPath();ctx.moveTo(PAD,y);ctx.lineTo(W-PAD,y);ctx.stroke();y+=12;
+
+  rows.forEach(row=>{
+    if(row.type==='item'){
+      y+=8;
+      ctx.fillStyle='#2a2620';ctx.font='700 15px -apple-system,Helvetica,sans-serif';
+      ctx.fillText(row.text,PAD,y+13);y+=24+8;
+    } else if(row.type==='sub'){
+      ctx.fillStyle='#7a7168';ctx.font='400 13px -apple-system,Helvetica,sans-serif';
+      ctx.fillText(row.label,PAD+12,y+11);
+      const vw=ctx.measureText(row.val).width;
+      ctx.fillText(row.val,W-PAD-vw,y+11);y+=28;
+    } else if(row.type==='divider'){
+      y+=6;ctx.strokeStyle='#e0dbd3';ctx.setLineDash([6,4]);ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(PAD,y);ctx.lineTo(W-PAD,y);ctx.stroke();
+      ctx.setLineDash([]);y+=22;
+    } else if(row.type==='sum'){
+      ctx.fillStyle='#7a7168';ctx.font='400 14px -apple-system,Helvetica,sans-serif';
+      ctx.fillText(row.label,PAD,y+13);
+      const vw=ctx.measureText(row.val).width;
+      ctx.fillText(row.val,W-PAD-vw,y+13);y+=30;
+    } else if(row.type==='total'){
+      y+=8;ctx.strokeStyle='#2a2620';ctx.setLineDash([]);ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(PAD,y);ctx.lineTo(W-PAD,y);ctx.stroke();y+=14;
+      ctx.fillStyle='#2a2620';ctx.font='800 20px -apple-system,Helvetica,sans-serif';
+      ctx.fillText(row.label,PAD,y+18);
+      const vw=ctx.measureText(row.val).width;
+      ctx.fillText(row.val,W-PAD-vw,y+18);y+=38;
+    } else if(row.type==='footer'){
+      y+=10;ctx.fillStyle='#b0a89e';ctx.font='400 12px -apple-system,Helvetica,sans-serif';
+      const ft='Milk App — ขอบคุณที่ใช้บริการ';
+      const fw=ctx.measureText(ft).width;
+      ctx.fillText(ft,(W-fw)/2,y+11);y+=28;
+    }
+  });
+
+  // bottom bar
+  ctx.fillStyle='#2c6e45';ctx.fillRect(0,h-8,W,8);
+  return canvas.toDataURL('image/png');
+}
+
+function openDelModal(){document.getElementById('del-modal').classList.add('open');}
+function closeModal(){document.getElementById('del-modal').classList.remove('open');}
+function bgClose(e){if(e.target===document.getElementById('del-modal'))closeModal();}
+function deleteRecord(){
+  setRecords(getRecords().filter(r=>r.id!==currentId));
+  closeModal();showToast('🗑 ลบแล้ว');currentId=null;switchView('records');
+}
+function quickDelete(id){
+  if(!confirm('ลบรายการนี้?'))return;
+  setRecords(getRecords().filter(r=>r.id!==id));showToast('🗑 ลบแล้ว');renderRecords();
+}
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+</script>
+</body>
+</html>
